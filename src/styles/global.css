@@ -38,6 +38,10 @@ h1, h2, h3, h4 { hyphens: auto; overflow-wrap: break-word; }
   main :not(.overflow-x-auto) > table { display: block; }
   .tableau-defile { box-shadow: inset -14px 0 12px -12px rgb(0 0 0 / .3); }
   .tableau-defile.fin { box-shadow: none; }
+  /* Indice écrit au-dessus d'un tableau qui déborde (posé par le script de BaseLayout, dans la langue de la page) */
+  [data-indice-defilement]:not(caption)::before { content: attr(data-indice-defilement); display: block; position: sticky; left: 0; width: max-content; margin-bottom: .25rem; font-size: .8rem; color: #475569; }
+  /* tableau légendé : l'indice suit la légende (au-dessus, il creusait un trou avant elle) */
+  caption[data-indice-defilement]::after { content: attr(data-indice-defilement); display: block; margin-top: .15rem; font-size: .8rem; color: #475569; }
 }
 
 /* Aide d'un champ (RECETTE §10.3) : dans une rangée à deux champs, si le voisin de droite n'a pas
@@ -88,11 +92,11 @@ header nav[aria-label] img { background:#fff; border-radius:8px; padding:2px; }
 header nav[aria-label] .nav-dropdown-panel, #mobile-menu { background:#fff !important; }
 header nav[aria-label] .nav-dropdown-panel, #mobile-menu a, header nav[aria-label] .nav-dropdown-panel, #mobile-menu button, header nav[aria-label] .nav-dropdown-panel, #mobile-menu span { color:#0F172A !important; }
 /* Bandeau heros pleine largeur */
-main header:has(> h1) { background:#000091 !important; box-shadow:0 0 0 100vmax #000091; clip-path:inset(-3rem -100vmax 0 -100vmax); margin-bottom:0 !important; padding-top:.25rem !important; padding-bottom:1.5rem !important; border:0 !important; }
+main header:has(> h1) { background-color:transparent !important; border-image:linear-gradient(#000091 0 0) fill 0 / 0 / 4rem 100vmax 0; border-style:solid !important; border-width:0 !important; margin-bottom:0 !important; padding-top:.25rem !important; padding-bottom:1.5rem !important; }
 main header:has(> h1) h1, main header:has(> h1) h1 *, main header:has(> h1) > p, main header:has(> h1) > div > p, main header:has(> h1) p, main header:has(> h1) li, main header:has(> h1) label, main header:has(> h1) span:not([class*="bg-"]) { color:#fff !important; }
 main header:has(> h1) h1 { letter-spacing:-0.02em; }
 main header:has(> h1) a { color:#fff !important; text-decoration:underline; text-decoration-color:#D70010; text-decoration-thickness:2px; }
-main [data-outil] { background:#000091 !important; box-shadow:0 0 0 100vmax #000091; clip-path:inset(0 -100vmax); padding-bottom:2.25rem !important; margin-bottom:2.25rem !important; border:0 !important; }
+main [data-outil] { background-color:transparent !important; border-image:linear-gradient(#000091 0 0) fill 0 / 0 / 2px 100vmax 0; border-style:solid !important; border-width:0 !important; padding-bottom:2.25rem !important; margin-bottom:2.25rem !important; }
 main [data-outil] [data-chrome] { background:#fff !important; border:0 !important; border-top:6px solid #D70010 !important; border-radius:14px !important; box-shadow:0 10px 30px rgba(0,0,0,.18) !important; }
 main [data-outil] [data-chrome], main [data-outil] [data-chrome] p, main [data-outil] [data-chrome] label, main [data-outil] [data-chrome] span, main [data-outil] [data-chrome] h2, main [data-outil] [data-chrome] h3, main [data-outil] [data-chrome] li, main [data-outil] [data-chrome] dt, main [data-outil] [data-chrome] dd, main [data-outil] [data-chrome] td, main [data-outil] [data-chrome] th { color:#0F172A; }
 /* Chiffres-resultats grands, dans l'accent, sur fond teinte */
@@ -116,12 +120,12 @@ footer [class*="bg-"] { background:transparent !important; }
 /* --- ajouts apres maquette (v2-lot2) --- */
 header nav[aria-label] a:not(#mobile-menu a):not(.nav-dropdown-panel a) { color:#fff !important; }
 header nav[aria-label] a[class*="border"]:not(#mobile-menu a) { border-color:rgba(255,255,255,.75) !important; }
-main header:has(> h1) ~ :not([data-outil]):has(~ [data-outil]) { background:#000091 !important; box-shadow:0 0 0 100vmax #000091; clip-path:inset(0 -100vmax); margin-top:0 !important; margin-bottom:0 !important; padding-top:.75rem; padding-bottom:.75rem; }
+main header:has(> h1) ~ :not([data-outil]):has(~ [data-outil]) { background-color:transparent !important; border-image:linear-gradient(#000091 0 0) fill 0 / 0 / 2px 100vmax 0; border-style:solid !important; border-width:0 !important; margin-top:0 !important; margin-bottom:0 !important; padding-top:.75rem; padding-bottom:.75rem; }
 main header:has(> h1) ~ :not([data-outil]):has(~ [data-outil]), main header:has(> h1) ~ :not([data-outil]):has(~ [data-outil]) :is(p,h2,h3,span,strong,a,li,small,label,summary):not([class*="border"] *) { color:#fff !important; }
 main header:has(> h1) ~ astro-island:has(~ [data-outil]) { display:block; }
-main [data-outil][data-chrome] { background:#fff !important; border:0 !important; border-top:6px solid #D70010 !important; border-radius:14px !important; box-shadow:0 10px 30px rgba(0,0,0,.18) !important; clip-path:none !important; margin-bottom:0 !important; padding-bottom:1.5rem !important; }
+main [data-outil][data-chrome] { background:#fff !important; border:0 !important; border-top:6px solid #D70010 !important; border-radius:14px !important; box-shadow:0 10px 30px rgba(0,0,0,.18) !important; border-image:none !important; margin-bottom:0 !important; padding-bottom:1.5rem !important; }
 main [data-outil][data-chrome] :is(label,p,span,td,th,a) { text-shadow:none; }
-main :is(astro-island,div):has(> [data-outil][data-chrome]) { display:block; background:#000091; box-shadow:0 0 0 100vmax #000091; clip-path:inset(0 -100vmax); padding-bottom:2.25rem; margin-bottom:2.25rem; }
+main :is(astro-island,div):has(> [data-outil][data-chrome]) { display:block; background-color:transparent !important; border-image:linear-gradient(#000091 0 0) fill 0 / 0 / 2px 100vmax 0; border-style:solid !important; border-width:0 !important; padding-bottom:2.25rem; margin-bottom:2.25rem; }
 main [data-outil] :is(p,span,small,strong,a,label,li,dt,dd,h2,h3,summary):not([data-chrome] *):not([class*="bg-"] *):not([class*="bg-"]) { color:#fff !important; }
 main a:is([class*="hover:bg-accent"],[class*="hover:border-accent"]):not([class~="bg-accent-500"]):not([class~="bg-accent-600"]):not([class~="bg-accent-700"]):not([class~="border-accent-500"]):not([class~="border-accent-600"]) { background:transparent !important; color:inherit !important; border-color:#CBD5E1 !important; font-weight:inherit; }
 main button.fixed[class*="bg-accent"], main button.fixed { background:#EDEDF7 !important; color:#0F172A !important; border:0 !important; border-top:4px solid #D70010 !important; border-radius:0 !important; }
@@ -131,12 +135,14 @@ main [class*="bg-blue-7"], main [class*="bg-blue-7"] *, main [class*="bg-red-7"]
 main table tbody tr:first-child > * { border-top: 4px solid #FFFFFF !important; }
 main div.mt-4 span.truncate.px-1 { background: rgba(255,255,255,.92); color: #0F172A !important; border-radius: 4px; }
 /* Pages à fil d Ariane : le fil passe sur le bandeau (en blanc) au lieu d être recouvert par l ombre du héros */
-main:has(header > h1) > div:has(> nav[aria-label]):not(:has(h1)) { background:#000091; box-shadow:0 0 0 100vmax #000091; clip-path:inset(0 -100vmax); }
+main:has(header > h1) > div:has(> nav[aria-label]):not(:has(h1)) { background-color:transparent !important; border-image:linear-gradient(#000091 0 0) fill 0 / 0 / 4rem 100vmax 2px; border-style:solid !important; border-width:0 !important; }
 main:has(header > h1) > div:has(> nav[aria-label]):not(:has(h1)) :is(a,span,li,p,time) { color:#fff !important; }
-main:has(> div > nav[aria-label]) header:has(> h1) { clip-path:inset(-1rem -100vmax 0 -100vmax) !important; }
 /* premier champ dans le premier écran du bureau (limite 461 px) */
 main header:has(> h1) { padding-bottom:.5rem !important; }
 main header:has(> h1) ~ :not([data-outil]):has(~ [data-outil]) { padding-top:.25rem !important; padding-bottom:.25rem !important; }
-/* traits de jointure : chaque bloc du bandeau déborde d'1 px vers le haut sur le précédent, la ligne claire d'anticrénelage entre deux blocs (hauteurs fractionnaires) disparaît */
-main header:has(> h1) ~ :not([data-outil]):has(~ [data-outil]), main [data-outil], main :is(astro-island,div):has(> [data-outil][data-chrome]) { clip-path:inset(-1px -100vmax 0 -100vmax); }
+/* Bandeau d'un seul tenant (2026-11-29, check-rendu « couture ») : chaque bloc est peint en border-image (ni ombre ni clip-path)
+   et déborde de 2 px vers le haut sur le précédent : aucun trait d'anticrénelage entre deux blocs. */
+header nav[aria-label] :is(a,button):not(#mobile-menu *):not(.nav-dropdown-panel *):hover { background:rgba(255,255,255,.16) !important; }
+/* Bandeau sans simulateur dessous (pages à mini-simulateur, guides) : le texte suivant ne colle plus au bas du bandeau */
+main header:has(> h1):not(:has(~ [data-outil])) { margin-bottom:1rem !important; }
 /* === fin de la charte du pays === */

@@ -20,20 +20,21 @@ export default function MiniSim({ kind, lang = 'en', href, spacing = 'my-8' }: P
   return (
     <div data-chrome data-mini={kind} className={`not-prose rechner-mini ${spacing} rounded-xl border border-accent-200 bg-white p-4 shadow-sm sm:p-5`}>
       <p className="text-base font-semibold text-navy-900">{spec.title}</p>
-      <div className="mt-3 grid gap-5 sm:grid-cols-2">
+      <div className="mt-3 grid gap-5 sm:grid-cols-2 sm:grid-rows-[auto_1fr]">
         <form className="space-y-3" onSubmit={(e) => e.preventDefault()}>
           {spec.inputs.map((i) => i.options
             ? <SelectField key={i.id} id={`m-${kind}-${i.id}`} label={i.label} value={String(v[i.id])} onChange={(x) => set(i.id)(Number(x))} options={i.options} />
             : <NumberField key={i.id} id={`m-${kind}-${i.id}`} label={i.label} value={v[i.id]} onChange={set(i.id)} unit={i.unit} max={i.max} decimals={i.decimals} lang={lang} />)}
         </form>
-        <div aria-live="polite" data-resultat className="rounded-lg bg-navy-50 p-4">
+        <div aria-live="polite" data-resultat className="rounded-lg bg-navy-50 p-4 sm:col-start-2 sm:row-span-2 sm:row-start-1">
           <p className="text-sm font-medium text-navy-600">{out.head[0]}</p>
           <p className="tabular-nums mt-1 text-3xl font-bold text-navy-900">{out.head[1]}</p>
           <table className="mt-3 w-full text-sm"><tbody className="divide-y divide-navy-200">
             {out.rows.map(([l, x]) => <tr key={l}><td className="py-1.5 pr-3 text-navy-600 hyphens-auto [overflow-wrap:anywhere]">{l}</td><td className="tabular-nums py-1.5 text-right text-navy-900 [overflow-wrap:break-word]">{x}</td></tr>)}
           </tbody></table>
-          {out.note && <p className="mt-2 text-xs text-navy-500">{out.note}</p>}
         </div>
+        {/* Note sous le formulaire (colonne de gauche sur ordinateur) : la colonne du résultat ne dépasse plus l'autre de 300 px (check-rendu, /en/ecowatt/) */}
+        {out.note && <p className="text-xs text-navy-500 max-sm:-mt-3 sm:col-start-1 sm:row-start-2">{out.note}</p>}
       </div>
       {href && spec.cta && <a href={href} className="mt-4 inline-block text-sm font-medium text-accent-700 hover:underline">{spec.cta} →</a>}
     </div>
