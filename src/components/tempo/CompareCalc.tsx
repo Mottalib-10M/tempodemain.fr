@@ -59,7 +59,7 @@ export default function CompareCalc({ lang = 'fr', methodHref, id = 'comparateur
       {r.lignes.some((l) => l.extinction) && <p className="mt-1 text-xs text-navy-600">* {t.ext}</p>}
       {tempo.tempo && <div className="mt-4">
         <p className="mb-2 text-sm font-medium text-navy-700">{t.split}</p>
-        <StackedBar ariaPrefix={t.split} total={kwh} segments={tempo.tempo.map((x) => ({ label: `${NOM[lang][x.c]} ${formatNumber(x.kwh, 0, lang)} kWh`, value: x.kwh, color: x.c === 'W' ? '#cbd5e1' : FOND[x.c] }))} />
+        <StackedBar lang={lang} ariaPrefix={t.split} total={kwh} segments={tempo.tempo.map((x) => ({ label: `${NOM[lang][x.c]} ${formatNumber(x.kwh, 0, lang)} kWh`, value: x.kwh, color: x.c === 'W' ? '#cbd5e1' : FOND[x.c] }))} />
         {red && <p className="mt-2 text-sm text-navy-700">{t.redCost}{sep}{$(red.cout)} ({formatNumber(red.kwh, 0, lang)} kWh)</p>}
       </div>}
       {maj > 0 && <p className="mt-2 text-sm text-navy-700">{t.maj(eur(maj * 1.2, lang, 2))}</p>}

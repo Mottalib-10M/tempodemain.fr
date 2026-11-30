@@ -10,7 +10,7 @@ const grille = (h: Helpers) => [0, 0.25, 0.5, 0.65].map((ch) => {
 /** Lecture de la grille, tirée des chiffres (jamais écrite en dur). */
 const lecture = (G: ReturnType<typeof grille>, fr: boolean) => {
   const perd = G.find((g) => g.t0 > Math.min(g.base, g.hc)), tient = G.every((g) => g.t50 < Math.min(g.base, g.hc));
-  const p = (x: number) => `${Math.round(x * 100)}\u00a0%`;
+  const p = (x: number) => `${Math.round(x * 100)}${fr ? '\u00a0' : ''}%`;
   return fr
     ? `Sans effort, Tempo passe derrière les Heures creuses ${perd ? `dès ${p(perd.ch)} de chauffage` : 'à aucun niveau de la grille'} ; avec la moitié des heures pleines rouges reportée, il ${tient ? 'reste l’option la moins chère sur toute la grille' : 'redevient compétitif, sans être toujours devant'}.`
     : `With no effort Tempo falls behind Off-peak ${perd ? `from ${p(perd.ch)} heating` : 'at no level of the grid'}; with half of red-day peak use shifted, it ${tient ? 'stays the cheapest option across the whole grid' : 'becomes competitive again without always leading'}.`;

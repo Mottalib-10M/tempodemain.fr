@@ -165,10 +165,7 @@ export function HeuresCreusesCalc({ lang = 'fr', methodHref }: { lang?: L; metho
         <NumberField id="hc-fixe" label={fr ? 'kWh par jour lancés à heure fixe' : 'kWh a day started on a fixed timer'} value={fixe} onChange={setFixe} unit="kWh" max={200} help={fr ? 'Minuterie réglée sur vos anciennes heures creuses' : 'Timer set to your old off-peak hours'} lang={lang} />
         <NumberField id="hc-midi" label={fr ? 'kWh par jour déplaçables l’après-midi' : 'kWh a day you could run in the afternoon'} value={midi} onChange={setMidi} unit="kWh" max={200} help={fr ? 'Lave-linge, recharge, ballon en journée' : 'Washing, charging, water heater by day'} lang={lang} />
       </Row2>
-      <Row2>
-        <SelectField id="hc-saison" label={fr ? 'Vos nouvelles heures creuses changent' : 'Your new off-peak hours change'} value={saison} onChange={setSaison} options={[{ value: 'ete', label: fr ? 'L’été seulement (avril - octobre)' : 'In summer only (April-October)' }, { value: 'an', label: fr ? 'Toute l’année' : 'All year' }, { value: 'hiver', label: fr ? 'L’hiver seulement' : 'In winter only' }]} />
-        <div />
-      </Row2>
+      <SelectField id="hc-saison" label={fr ? 'Vos nouvelles heures creuses changent' : 'Your new off-peak hours change'} value={saison} onChange={setSaison} options={[{ value: 'ete', label: fr ? 'L’été seulement (avril - octobre)' : 'In summer only (April-October)' }, { value: 'an', label: fr ? 'Toute l’année' : 'All year' }, { value: 'hiver', label: fr ? 'L’hiver seulement' : 'In winter only' }]} />
     </>} result={<>
       <Head label={fr ? 'Si vous ne reprogrammez rien' : 'If you reprogram nothing'} value={`−${eur(perte, lang)}`} sub={fr ? 'par an : ces kWh passent en heures pleines' : 'a year: those kWh move to peak hours'} />
       <Rows rows={[
