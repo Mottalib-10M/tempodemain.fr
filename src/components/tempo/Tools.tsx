@@ -253,7 +253,11 @@ export function EjpTool({ lang = 'fr', buildDate, methodHref }: { lang?: L; buil
   const t = M.coutOption('tempo', { kwh, kva: Number(kva), chauffage: ch / 100, partHC: 0.35 });
   const t50 = M.coutOption('tempo', { kwh, kva: Number(kva), chauffage: ch / 100, partHC: 0.35, effortRouge: 0.5 });
   const rel = M.releveParis();
-  const relTxt = rel ? `${dateLongue(rel.date, lang)}, ${rel.hour} h` : '';
+  const relTxt = rel ? (fr ? `${dateLongue(rel.date, lang)}, ${rel.hour} h` : `${dateLongue(rel.date, lang)}, ${String(rel.hour).padStart(2, '0')}:00`) : '';
+  // Relevé de plus de 36 h en saison : on ne montre ni compteur ni statut, ils passeraient pour frais.
+  const perime = M.ejpPerime(today, hour);
+  const relLigne = rel ? (fr ? `Relevé EDF du ${relTxt}` : `EDF reading of ${relTxt}`) : '';
+  const indispo = fr ? `Relevé EDF indisponible${rel ? ` depuis le ${relTxt}` : ''}` : `EDF reading unavailable${rel ? ` since ${relTxt}` : ''}`;
   const libelle = {
     ejp: fr ? 'Oui, jour EJP' : 'Yes, an EJP day',
     non: fr ? 'Non, pas de jour EJP annoncé' : 'No EJP day announced',
@@ -266,19 +270,20 @@ export function EjpTool({ lang = 'fr', buildDate, methodHref }: { lang?: L; buil
     attente: hour < 14 ? (fr ? 'EDF met à jour vers 14 h, parfois plus tard' : 'EDF updates around 14:00, sometimes later') : (fr ? 'Relevé en cours, revenez dans l’heure' : 'Reading in progress, check back within the hour'),
     hors: fr ? 'Les jours EJP tombent du 1er novembre au 31 mars' : 'EJP days fall between 1 November and 31 March',
   }[st];
-  const c = EJP_CARTE[st];
+  const c = EJP_CARTE[perime ? 'attente' : st];
   return (
     <Shell id="ejp" form={<>
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
         <div className="rounded-xl border-2 px-4 py-2" style={{ backgroundColor: c.fond, color: c.texte, borderColor: c.bord }} data-ejp={st}>
           <p className="text-xs font-medium opacity-90">{fr ? 'Demain' : 'Tomorrow'} · {jourLong(demain, lang)}</p>
-          <p className="text-xl font-bold leading-tight">{libelle}</p>
-          <p className="mt-0.5 text-xs opacity-90">{detail}</p>
+          <p className="text-xl font-bold leading-tight">{perime ? indispo : libelle}</p>
+          <p className="mt-0.5 text-xs opacity-90">{perime ? <a href="https://particulier.edf.fr/fr/accueil/gestion-contrat/options/ejp.html" target="_blank" rel="nofollow noopener noreferrer" className="underline">{fr ? 'Voir l’annonce sur la page EDF des jours EJP' : 'See the announcement on EDF’s EJP days page'}</a> : detail}</p>
         </div>
         <div className="rounded-xl border-2 border-navy-200 bg-white px-4 py-2 text-navy-900">
           <p className="text-xs font-medium text-navy-700">{fr ? `Saison ${r.y}-${r.y + 1}` : `Season ${r.y}-${r.y + 1}`}</p>
-          <p className="text-xl font-bold leading-tight tabular-nums">{n0(r.restants, lang)} / {n0(r.quota, lang)}</p>
+          <p className="text-xl font-bold leading-tight tabular-nums">{perime ? '-' : `${n0(r.restants, lang)} / ${n0(r.quota, lang)}`}</p>
           <p className="mt-0.5 text-xs text-navy-700">{fr ? 'jours EJP restants' : 'EJP days left'}</p>
+          {relLigne && <p className="text-xs text-navy-500">{relLigne}</p>}
         </div>
       </div>
       <Row2>

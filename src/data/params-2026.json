@@ -161,7 +161,7 @@
     "phases": [
       {
         "de": "2025-11-01",
-        "a": "2026-06-30",
+        "a": "2026-05-31",
         "clients": 1700000,
         "regle": "mêmes heures creuses été comme hiver"
       },
@@ -302,8 +302,8 @@
     "enedisHc": {
       "url": "https://www.enedis.fr/magazine/modification-des-heures-creuses-comprendre-ce-qui-change-partir-du-1er-novembre-2025",
       "label": {
-        "fr": "Enedis, modification des heures creuses : ce qui change à partir du 1er novembre 2025 (deux phases, 1,7 puis 9,3 millions de clients)",
-        "en": "Enedis (distribution grid), changes to off-peak hours from 1 November 2025 (two phases, 1.7 then 9.3 million customers)"
+        "fr": "Enedis, heures creuses : ce qui change à partir du 1er décembre 2026 (page mise à jour le 9 novembre 2026 ; deux phases, 1,7 puis 9,3 millions de clients)",
+        "en": "Enedis (distribution grid), off-peak hours: what changes from 1 December 2026 (page updated on 9 November 2026; two phases, 1.7 then 9.3 million customers)"
       }
     },
     "eco2mix": {

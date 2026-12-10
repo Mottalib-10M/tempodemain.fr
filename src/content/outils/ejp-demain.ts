@@ -1,4 +1,5 @@
 import { defineGuide, type Helpers } from '../../lib/guide-types';
+import { BUILD_HOUR } from '../../lib/today';
 
 /** Saisons EJP closes relevées chez EDF : nombre de jours, premier et dernier, week-ends, jours aussi rouges en Tempo. */
 const saisons = (h: Helpers) => h.M.ejpSeasonKeys().map((k) => Number(k.slice(0, 4))).map((y) => h.M.ejpStats(y)).filter((s) => s.complete).map((s) => {
@@ -11,6 +12,12 @@ const foyers = (h: Helpers) => [[8000, 9, 0.5], [12000, 12, 0.6], [18000, 15, 0.
   return { kwh, kva, ch, ejp: h.M.factureEjp(kwh, kva, ch).total, t0: h.M.coutOption('tempo', e).total, t50: h.M.coutOption('tempo', { ...e, effortRouge: 0.5 }).total };
 });
 const kva = (h: Helpers) => h.M.EJP_PUISSANCES;
+/** Date du relevé EDF affichée avec le compteur ; au-delà de 36 h en saison, le compteur cède la place à « indisponible ». */
+const releve = (h: Helpers, fr: boolean) => {
+  const r = h.M.releveParis(), perime = h.M.ejpPerime(h.today, BUILD_HOUR);
+  const quand = r ? (fr ? `${h.date(r.date)} à ${r.hour} h` : `${h.date(r.date)} at ${String(r.hour).padStart(2, '0')}:00`) : '';
+  return { perime, quand };
+};
 const cts = (h: Helpers, x: number) => h.kwh(x);
 
 export default defineGuide({
@@ -29,8 +36,8 @@ export default defineGuide({
     h1: 'EJP demain : jour EJP ou pas ?',
     intro: 'L’annonce d’EDF pour demain, le compte des jours EJP de l’hiver et ce que l’option vous coûte face à Tempo.',
     resume: (h) => {
-      const E = h.P.ejp, r = h.M.ejpRestants(h.today);
-      return `Un jour EJP, pour « Effacement Jours de Pointe », est l’un des ${E.jours} jours de l’hiver où le kWh de l’option EJP d’EDF passe de ${h.kwh(E.kwh.hn)} à ${h.kwh(E.kwh.pm)}, de 7 h du matin à 1 h la nuit suivante. EDF les place entre le 1er novembre et le 31 mars ; ils peuvent se suivre et tomber un week-end ou un jour férié. C’est EDF, et non RTE, qui les décide : sa page des prochains jours EJP est mise à jour chaque jour vers 14 h, parfois jusqu’à 5 h du matin le jour même, et vaut pour toutes les zones EJP. L’outil ci-dessus relit ce service d’EDF et affiche la réponse pour demain, avec le nombre de jours restants dans la saison ${r.y}-${r.y + 1} (${h.num(r.restants)} sur ${h.num(r.quota)} au dernier relevé). L’option EJP n’est plus proposée aux nouveaux clients : un abonné qui la quitte pour Tempo ne pourra pas y revenir, d’où le calcul de comparaison qui suit, fait sur votre consommation.`;
+      const E = h.P.ejp, r = h.M.ejpRestants(h.today), rl = releve(h, true);
+      return `Un jour EJP, pour « Effacement Jours de Pointe », est l’un des ${E.jours} jours de l’hiver où le kWh de l’option EJP d’EDF passe de ${h.kwh(E.kwh.hn)} à ${h.kwh(E.kwh.pm)}, de 7 h du matin à 1 h la nuit suivante. EDF les place entre le 1er novembre et le 31 mars ; ils peuvent se suivre et tomber un week-end ou un jour férié. C’est EDF, et non RTE, qui les décide : sa page des prochains jours EJP est mise à jour chaque jour vers 14 h, parfois jusqu’à 5 h du matin le jour même, et vaut pour toutes les zones EJP. L’outil ci-dessus relit ce service d’EDF et affiche la réponse pour demain, avec le nombre de jours restants dans la saison ${r.y}-${r.y + 1} (${rl.perime ? `relevé EDF indisponible depuis le ${rl.quand}` : `${h.num(r.restants)} sur ${h.num(r.quota)} au relevé EDF du ${rl.quand}`}). L’option EJP n’est plus proposée aux nouveaux clients : un abonné qui la quitte pour Tempo ne pourra pas y revenir, d’où le calcul de comparaison qui suit, fait sur votre consommation.`;
     },
     faqs: (h) => [
       { q: 'À quelle heure sait-on si demain est un jour EJP ?', a: 'EDF indique sur sa page des jours EJP que l’information est mise à jour chaque jour vers 14 h, mais que des contraintes d’exploitation peuvent la retarder jusqu’à 5 h du matin du jour EJP. Le compteur, l’application EDF & Moi, les alertes par courriel ou SMS et le serveur vocal d’EDF au 09 70 83 33 33 relaient la même annonce.' },
@@ -39,15 +46,15 @@ export default defineGuide({
       { q: 'Un jour EJP est-il toujours un jour rouge Tempo ?', a: `Non. Les deux calendriers sont décidés par deux acteurs différents : EDF pour l’EJP, RTE pour Tempo. Ils se recoupent souvent parce qu’ils visent les mêmes journées froides, mais pas toujours : le tableau des saisons passées, plus bas, compte les jours EJP qui étaient aussi rouges en Tempo. Un jour EJP peut aussi tomber un samedi ou un dimanche, ce qu’un jour rouge ne fait jamais.` },
     ],
     body: (h) => {
-      const E = h.P.ejp, S = saisons(h), F = foyers(h), r = h.M.ejpRestants(h.today);
+      const E = h.P.ejp, S = saisons(h), F = foyers(h), r = h.M.ejpRestants(h.today), rl = releve(h, true);
       const tot = S.reduce((a, s) => a + s.n, 0), rouges = S.reduce((a, s) => a + s.rouges, 0), we = S.reduce((a, s) => a + s.weekend, 0);
       const t = h.P.tempo.kwh;
       return `
 <h2>Où lire l’annonce officielle</h2>
 <p>La seule source qui engage est EDF. Sa ${h.src('edfEjpJours', 'page des prochains jours EJP')} affiche aujourd’hui et demain ; la mise à jour se fait chaque jour vers 14 h et peut glisser jusqu’à 5 h du matin du jour EJP. EDF relaie la même information sur le compteur, dans l’application EDF & Moi, par courriel ou SMS une fois les alertes activées, et sur son serveur vocal au 09 70 83 33 33, joignable à toute heure. La grille de l’option rappelle que l’annonce arrive la veille, « sauf préavis plus court ».</p>
-<p>Cette page relit plusieurs fois par jour le service qui alimente la page d’EDF, dont un passage peu après 14 h. Tant qu’EDF n’a rien publié pour demain, la carte affiche « pas encore annoncé » plutôt que de deviner. Après 14 h, si EDF n’a pas classé demain en jour EJP, elle l’écrit, en rappelant qu’une annonce tardive reste possible jusqu’à 5 h.</p>
+<p>Du 1er novembre au 31 mars, cette page relit trois fois par jour le service qui alimente la page d’EDF, dont un passage peu après 14 h, et affiche la date de son dernier relevé réussi. Si ce relevé a plus de 36 heures, elle l’écrit au lieu d’afficher un compte qui ne serait plus à jour. Tant qu’EDF n’a rien publié pour demain, la carte affiche « pas encore annoncé » plutôt que de deviner. Après 14 h, si EDF n’a pas classé demain en jour EJP, elle l’écrit, en rappelant qu’une annonce tardive reste possible jusqu’à 5 h.</p>
 <h2>Saison ${r.y}-${r.y + 1} : où en est-on</h2>
-<p>Au dernier relevé, EDF compte ${h.num(r.tires)} jour${r.tires > 1 ? 's' : ''} EJP déjà annoncé${r.tires > 1 ? 's' : ''} sur ${h.num(r.quota)} pour l’hiver ${r.y}-${r.y + 1}, soit ${h.num(r.restants)} restant${r.restants > 1 ? 's' : ''}. ${r.jours.length ? `Jours EJP de la saison : ${r.jours.map((d) => h.date(d)).join(', ')}.` : 'Aucun jour EJP n’a encore été annoncé cet hiver.'}</p>
+<p>${rl.perime ? `Le relevé EDF est indisponible depuis le ${rl.quand} : consultez la ${h.src('edfEjpJours', 'page des jours EJP d’EDF')} pour le compte à jour. Au ${rl.quand}, ` : `Au relevé EDF du ${rl.quand}, `}EDF comptait ${h.num(r.tires)} jour${r.tires > 1 ? 's' : ''} EJP déjà annoncé${r.tires > 1 ? 's' : ''} sur ${h.num(r.quota)} pour l’hiver ${r.y}-${r.y + 1}, soit ${h.num(r.restants)} restant${r.restants > 1 ? 's' : ''}. ${r.jours.length ? `Jours EJP de la saison : ${r.jours.map((d) => h.date(d)).join(', ')}.` : 'Aucun jour EJP n’a encore été annoncé cet hiver.'}</p>
 <h2>Les saisons passées, relevées chez EDF</h2>
 ${h.table(['Saison', 'Jours EJP', 'Premier', 'Dernier', 'Week-end', 'Aussi rouges Tempo'], S.map((s) => [`${s.y}-${s.y + 1}`, `${h.num(s.n)} / ${h.num(s.quota)}`, s.premier ? h.date(s.premier) : '-', s.dernier ? h.date(s.dernier) : '-', h.num(s.weekend), h.num(s.rouges)]), 'Jours EJP de chaque hiver selon le service d’EDF, croisés avec les couleurs Tempo publiées par RTE.', ['l', 'r', 'l', 'l', 'r', 'r'])}
 <p>Sur ces ${h.num(S.length)} hivers, ${h.num(tot)} jours EJP ont été tirés ; ${h.num(rouges)} étaient aussi des jours rouges Tempo, soit ${h.pct(rouges / tot, 0)}, et ${h.num(we)} ${we > 1 ? 'tombaient' : 'tombait'} un samedi ou un dimanche. Le service d’EDF compte ${h.num(S[0]?.quota ?? 0)} jours pour l’hiver ${S[0] ? `${S[0].y}-${S[0].y + 1}` : ''}, le premier que son service renseigne ; tous les hivers suivants comptent ${h.num(E.jours)} jours.</p>
@@ -77,8 +84,8 @@ ${h.table(['Foyer', 'EJP', 'Tempo', 'Tempo avec effort'], F.map((f) => [`${h.num
     h1: 'EJP tomorrow: an EJP day or not?',
     intro: 'EDF’s announcement for tomorrow, the count of this winter’s EJP days and what the option costs you against Tempo.',
     resume: (h) => {
-      const E = h.P.ejp, r = h.M.ejpRestants(h.today);
-      return `An EJP day, short for « Effacement Jours de Pointe » (peak-day load shedding), is one of the ${E.jours} winter days on which a kWh on EDF’s EJP option rises from ${h.kwh(E.kwh.hn)} to ${h.kwh(E.kwh.pm)}, from 07:00 until 01:00 the following night. EDF places them between 1 November and 31 March; they can run back to back and fall on a weekend or bank holiday. EDF, not RTE, decides them: its upcoming EJP days page is updated every day around 14:00, sometimes as late as 05:00 on the day itself, and applies to every EJP zone. The tool above reads that EDF service and shows the answer for tomorrow, with the days left in the ${r.y}-${r.y + 1} season (${h.num(r.restants)} out of ${h.num(r.quota)} at the latest reading). The EJP option is closed to new customers, so a subscriber who leaves it for Tempo cannot come back, which is why the comparison below runs on your own consumption.`;
+      const E = h.P.ejp, r = h.M.ejpRestants(h.today), rl = releve(h, false);
+      return `An EJP day, short for « Effacement Jours de Pointe » (peak-day load shedding), is one of the ${E.jours} winter days on which a kWh on EDF’s EJP option rises from ${h.kwh(E.kwh.hn)} to ${h.kwh(E.kwh.pm)}, from 07:00 until 01:00 the following night. EDF places them between 1 November and 31 March; they can run back to back and fall on a weekend or bank holiday. EDF, not RTE, decides them: its upcoming EJP days page is updated every day around 14:00, sometimes as late as 05:00 on the day itself, and applies to every EJP zone. The tool above reads that EDF service and shows the answer for tomorrow, with the days left in the ${r.y}-${r.y + 1} season (${rl.perime ? `EDF reading unavailable since ${rl.quand}` : `${h.num(r.restants)} out of ${h.num(r.quota)} at the EDF reading of ${rl.quand}`}). The EJP option is closed to new customers, so a subscriber who leaves it for Tempo cannot come back, which is why the comparison below runs on your own consumption.`;
     },
     faqs: (h) => [
       { q: 'When do we know whether tomorrow is an EJP day?', a: 'EDF states on its EJP days page that the information is updated every day around 14:00, but that operating constraints can delay it until 05:00 on the EJP day itself. The meter, the EDF & Moi app, email or text alerts and EDF’s voice service on 09 70 83 33 33 all relay the same announcement.' },
@@ -87,15 +94,15 @@ ${h.table(['Foyer', 'EJP', 'Tempo', 'Tempo avec effort'], F.map((f) => [`${h.num
       { q: 'Is an EJP day always a Tempo red day?', a: 'No. The two calendars are set by two different bodies: EDF for EJP, RTE for Tempo. They often overlap because both target the same cold days, but not always: the past-seasons table below counts the EJP days that were also red on Tempo. An EJP day can also fall on a Saturday or Sunday, which a red day never does.' },
     ],
     body: (h) => {
-      const E = h.P.ejp, S = saisons(h), F = foyers(h), r = h.M.ejpRestants(h.today);
+      const E = h.P.ejp, S = saisons(h), F = foyers(h), r = h.M.ejpRestants(h.today), rl = releve(h, false);
       const tot = S.reduce((a, s) => a + s.n, 0), rouges = S.reduce((a, s) => a + s.rouges, 0), we = S.reduce((a, s) => a + s.weekend, 0);
       const t = h.P.tempo.kwh;
       return `
 <h2>Where to read the official announcement</h2>
 <p>The only binding source is EDF. Its ${h.src('edfEjpJours', 'upcoming EJP days page')} shows today and tomorrow; it is updated every day around 14:00 and can slip to 05:00 on the EJP day. EDF repeats the same information on the meter, in the EDF & Moi app, by email or text once alerts are switched on, and on its voice service at 09 70 83 33 33, open around the clock. The option’s price grid notes that the notice comes the day before, « unless notice is shorter ».</p>
-<p>This page reads the service behind EDF’s page several times a day, including a run shortly after 14:00. As long as EDF has published nothing for tomorrow, the card says « not announced yet » rather than guessing. After 14:00, if EDF has not made tomorrow an EJP day, the card says so and reminds you that a late announcement remains possible until 05:00.</p>
+<p>From 1 November to 31 March, this page reads the service behind EDF’s page three times a day, including a run shortly after 14:00, and shows the date of its last successful reading. If that reading is more than 36 hours old, it says so instead of showing a count that would be out of date. As long as EDF has published nothing for tomorrow, the card says « not announced yet » rather than guessing. After 14:00, if EDF has not made tomorrow an EJP day, the card says so and reminds you that a late announcement remains possible until 05:00.</p>
 <h2>Season ${r.y}-${r.y + 1}: where things stand</h2>
-<p>At the latest reading, EDF counts ${h.num(r.tires)} EJP day${r.tires === 1 ? '' : 's'} already announced out of ${h.num(r.quota)} for winter ${r.y}-${r.y + 1}, leaving ${h.num(r.restants)}. ${r.jours.length ? `EJP days this season: ${r.jours.map((d) => h.date(d)).join(', ')}.` : 'No EJP day has been announced yet this winter.'}</p>
+<p>${rl.perime ? `The EDF reading has been unavailable since ${rl.quand}: check ${h.src('edfEjpJours', 'EDF’s EJP days page')} for the current count. At ${rl.quand}, ` : `At the EDF reading of ${rl.quand}, `}EDF counted ${h.num(r.tires)} EJP day${r.tires === 1 ? '' : 's'} already announced out of ${h.num(r.quota)} for winter ${r.y}-${r.y + 1}, leaving ${h.num(r.restants)}. ${r.jours.length ? `EJP days this season: ${r.jours.map((d) => h.date(d)).join(', ')}.` : 'No EJP day has been announced yet this winter.'}</p>
 <h2>Past seasons, as recorded by EDF</h2>
 ${h.table(['Season', 'EJP days', 'First', 'Last', 'Weekend', 'Also Tempo red'], S.map((s) => [`${s.y}-${s.y + 1}`, `${h.num(s.n)} / ${h.num(s.quota)}`, s.premier ? h.date(s.premier) : '-', s.dernier ? h.date(s.dernier) : '-', h.num(s.weekend), h.num(s.rouges)]), 'EJP days of each winter according to EDF’s service, cross-checked with the Tempo colours published by RTE.', ['l', 'r', 'l', 'l', 'r', 'r'])}
 <p>Over these ${h.num(S.length)} winters, ${h.num(tot)} EJP days were called; ${h.num(rouges)} were also Tempo red days, that is ${h.pct(rouges / tot, 0)}, and ${h.num(we)} fell on a Saturday or Sunday. EDF’s service counts ${h.num(S[0]?.quota ?? 0)} days for winter ${S[0] ? `${S[0].y}-${S[0].y + 1}` : ''}, the first its service covers; every winter since has had ${h.num(E.jours)}.</p>

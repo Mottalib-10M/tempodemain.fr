@@ -1,0 +1,21 @@
+[
+  {"page": "/fr/tarif-tempo/", "chiffre": "Tarif réglementé (Base, Heures creuses, Tempo, EJP) au 1er février 2027", "source": "CRE, délibération de proposition des TRVE, puis grille EDF Tarif Bleu", "relireLe": "2027-01-15"},
+  {"page": "/fr/accise-electricite/", "chiffre": "Accise sur l'électricité au 1er février 2027 (ménages, jusqu'à 36 kVA)", "source": "BOFiP et loi de finances pour 2027, puis délibération CRE des TRVE", "relireLe": "2027-01-15"},
+  {"page": "/fr/cheque-energie/", "chiffre": "Chèque énergie 2027 : barème et calendrier d'envoi", "source": "arrêté au Journal officiel, service-public.fr F33667, chequeenergie.gouv.fr", "relireLe": "2027-03-01"},
+  {"page": "/fr/zen-flex-edf/", "chiffre": "Grille Zen Week-End Flex après le prochain mouvement tarifaire", "source": "EDF, grille-prix-zen-week-end.pdf", "relireLe": "2027-02-02"},
+  {"page": "/fr/couleur-tempo-demain/", "chiffre": "Annonce du jour rouge dès J-2 à partir du 1er novembre 2027", "source": "CRE, délibération n° 2026-189 ; fiche de méthode RTE", "relireLe": "2027-10-15"},
+  {"page": "/en/tempo-prices/", "chiffre": "Tarif réglementé (Base, Heures creuses, Tempo, EJP) au 1er février 2027", "source": "CRE, délibération de proposition des TRVE, puis grille EDF Tarif Bleu", "relireLe": "2027-01-15"},
+  {"page": "/en/electricity-excise-duty/", "chiffre": "Accise sur l'électricité au 1er février 2027 (ménages, jusqu'à 36 kVA)", "source": "BOFiP et loi de finances pour 2027, puis délibération CRE des TRVE", "relireLe": "2027-01-15"},
+  {"page": "/en/cheque-energie/", "chiffre": "Chèque énergie 2027 : barème et calendrier d'envoi", "source": "arrêté au Journal officiel, service-public.fr F33667, chequeenergie.gouv.fr", "relireLe": "2027-03-01"},
+  {"page": "/en/edf-zen-flex/", "chiffre": "Grille Zen Week-End Flex après le prochain mouvement tarifaire", "source": "EDF, grille-prix-zen-week-end.pdf", "relireLe": "2027-02-02"},
+  {"page": "/en/tempo-colour-tomorrow/", "chiffre": "Annonce du jour rouge dès J-2 à partir du 1er novembre 2027", "source": "CRE, délibération n° 2026-189 ; fiche de méthode RTE", "relireLe": "2027-10-15"},
+  {"page": "/fr/", "chiffre": "Tarif réglementé (Base, Heures creuses, Tempo, EJP) au 1er février 2027", "source": "CRE, délibération de proposition des TRVE, puis grille EDF Tarif Bleu", "relireLe": "2027-01-15"},
+  {"page": "/en/", "chiffre": "Tarif réglementé (Base, Heures creuses, Tempo, EJP) au 1er février 2027", "source": "CRE, délibération de proposition des TRVE, puis grille EDF Tarif Bleu", "relireLe": "2027-01-15"},
+  {"page": "/fr/methode/", "chiffre": "Tarif réglementé (Base, Heures creuses, Tempo, EJP) au 1er février 2027 et accise", "source": "CRE, délibération de proposition des TRVE, puis grille EDF Tarif Bleu", "relireLe": "2027-01-15"},
+  {"page": "/en/method/", "chiffre": "Tarif réglementé (Base, Heures creuses, Tempo, EJP) au 1er février 2027 et accise", "source": "CRE, délibération de proposition des TRVE, puis grille EDF Tarif Bleu", "relireLe": "2027-01-15"},
+  {"page": "/fr/prix-kwh-tarif-bleu/", "chiffre": "Tarif réglementé (Base, Heures creuses, Tempo, EJP) au 1er février 2027", "source": "CRE, délibération de proposition des TRVE, puis grille EDF Tarif Bleu", "relireLe": "2027-01-15"},
+  {"page": "/en/price-per-kwh-tarif-bleu/", "chiffre": "Tarif réglementé (Base, Heures creuses, Tempo, EJP) au 1er février 2027", "source": "CRE, délibération de proposition des TRVE, puis grille EDF Tarif Bleu", "relireLe": "2027-01-15"},
+  {"page": "/fr/tarif-reglemente-ou-offre-de-marche/", "chiffre": "Tarif réglementé (Base, Heures creuses, Tempo, EJP) au 1er février 2027", "source": "CRE, délibération de proposition des TRVE, puis grille EDF Tarif Bleu", "relireLe": "2027-01-15"},
+  {"page": "/en/regulated-tariff-or-market-offer/", "chiffre": "Tarif réglementé (Base, Heures creuses, Tempo, EJP) au 1er février 2027", "source": "CRE, délibération de proposition des TRVE, puis grille EDF Tarif Bleu", "relireLe": "2027-01-15"},
+  {"page": "/fr/tempo-rentable/", "chiffre": "Tarif réglementé (Base, Heures creuses, Tempo, EJP) au 1er février 2027", "source": "CRE, délibération de proposition des TRVE, puis grille EDF Tarif Bleu", "relireLe": "2027-01-15"}
+]

@@ -1,8 +1,8 @@
 {
  "_lisezmoi": "Jours EJP (Effacement Jours de Pointe) annoncés par EDF, lus sur le service qui alimente la page « Connaître les prochains jours EJP » d’EDF. Une entrée par saison (1er novembre - 31 mars) : quota, jours tirés selon EDF, état, et liste des jours EJP relevés jusqu’à « releve_jusqu_au ». Information non contractuelle selon EDF, valable pour toutes les zones EJP. Fichier réécrit par scripts/data/fetch-ejp.mjs ; ne pas modifier à la main.",
  "source": "https://particulier.edf.fr/fr/accueil/gestion-contrat/options/ejp.html",
- "fetched_at": "2026-10-26T09:20:53.998Z",
- "fetched_ok": false,
+ "fetched_at": "2026-12-10T20:34:51.472Z",
+ "fetched_ok": true,
  "seasons": {
   "2019-2020": {
    "jours": 15,
@@ -223,12 +223,22 @@
   },
   "2026-2027": {
    "jours": 22,
-   "tires": 0,
-   "etat": "NON_COMMENCEE",
+   "tires": 9,
+   "etat": "OUVERTE",
    "premier_jour": "2026-11-01",
    "dernier_jour": "2027-03-31",
-   "releve_jusqu_au": null,
-   "ejp": []
+   "releve_jusqu_au": "2026-12-11",
+   "ejp": [
+    "2026-11-06",
+    "2026-11-09",
+    "2026-11-10",
+    "2026-11-26",
+    "2026-11-27",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-07",
+    "2026-12-08"
+   ]
   }
  }
 }

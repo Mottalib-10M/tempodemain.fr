@@ -10,7 +10,11 @@ export const CURRENCY = 'EUR';
 export const YEAR = 2026;
 /** Année de création du site — signal d'ancienneté (RECETTE §8.0). */
 export const SITE_FOUNDED = '2026';
-export const LAST_UPDATED = '2026-10-16';
+/** Dernier vrai changement éditorial, tiré de git par scripts/date-maj.mjs (MASTERFACTORY IV.8.2). Les pages
+ *  alimentées par les relevés RTE et EDF prennent la date de leur relevé : src/lib/dates.ts. */
+export { date as LAST_UPDATED } from './date-maj.json';
+/** Mise en ligne : datePublished du balisage, qui ne suit pas dateModified. */
+export const SITE_LAUNCH = '2026-10-17';
 export const AUTHOR_NAME = 'Radif Partners';
 export const AUTHOR_ROLE: Record<string, string> = {"fr": "Éditeur de calculateurs d'électricité domestique · option Tempo, heures creuses, tarif réglementé", "en": "Publisher of household electricity calculators · Tempo option, off-peak hours, regulated tariff"};
 export const AUTHOR_DESC: Record<string, string> = {"fr": "Radif Partners relève chaque jour la couleur Tempo publiée par RTE et code les grilles du tarif réglementé proposées par la CRE, pour que chaque foyer compare Base, Heures creuses et Tempo sur sa propre consommation, sans qu'on lui demande un numéro de téléphone.", "en": "Radif Partners records the Tempo colour published by RTE every day and codes the regulated tariff grids proposed by the CRE, so that every household can compare Base, Off-peak and Tempo on its own consumption without being asked for a phone number."};

@@ -1,5 +1,6 @@
-import { SITE_NAMES, SITE_URL, LAST_UPDATED, AUTHOR_NAME, CONTACT_EMAIL, CURRENCY, LANG_TAGS, AUTHOR_DESC, LEGAL, AUTHOR_SAME_AS, SITE_FOUNDED, KNOWS_ABOUT } from '../data/site-config';
+import { SITE_NAMES, SITE_URL, SITE_LAUNCH, AUTHOR_NAME, CONTACT_EMAIL, CURRENCY, LANG_TAGS, AUTHOR_DESC, LEGAL, AUTHOR_SAME_AS, SITE_FOUNDED, KNOWS_ABOUT } from '../data/site-config';
 import { route, type Locale } from '../i18n/routes';
+import { pageDate } from './dates';
 
 export interface FAQItem { q: string; a: string }
 const inLang = (l: Locale) => LANG_TAGS[l];
@@ -30,7 +31,7 @@ const publisherNode = (lang: Locale) => ({ '@type': 'Organization', name: name(l
 export function webApplicationSchema(o: { name: string; description: string; path: string; lang: Locale }): string {
   return JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: o.name, description: o.description, url: `${SITE_URL}${o.path}`,
     applicationCategory: 'FinanceApplication', operatingSystem: 'All', browserRequirements: 'Requires JavaScript', offers: { '@type': 'Offer', price: '0', priceCurrency: CURRENCY },
-    inLanguage: inLang(o.lang), dateModified: LAST_UPDATED, isAccessibleForFree: true, author: authorNode(o.lang), publisher: publisherNode(o.lang) });
+    inLanguage: inLang(o.lang), dateModified: pageDate(o.path), isAccessibleForFree: true, author: authorNode(o.lang), publisher: publisherNode(o.lang) });
 }
 export function faqSchema(items: FAQItem[], lang: Locale): string {
   return JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: inLang(lang), mainEntity: items.map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: i.a } })) });
@@ -53,14 +54,14 @@ export function websiteSchema(lang: Locale): string {
 }
 export function articleSchema(o: { title: string; description: string; path: string; lang: Locale }): string {
   return JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', headline: o.title, description: o.description, url: `${SITE_URL}${o.path}`,
-    datePublished: LAST_UPDATED, dateModified: LAST_UPDATED, inLanguage: inLang(o.lang), image: `${SITE_URL}/og-${o.lang}.png`,
+    datePublished: SITE_LAUNCH, dateModified: pageDate(o.path), inLanguage: inLang(o.lang), image: `${SITE_URL}/og-${o.lang}.png`,
     author: authorNode(o.lang), publisher: publisherNode(o.lang), isAccessibleForFree: true,
     mainEntityOfPage: { '@type': 'WebPage', '@id': `${SITE_URL}${o.path}` } });
 }
 /** WebPage avec date de dernière revue et relecteur : signal E-E-A-T sur les guides. */
 export function webPageSchema(o: { name: string; description: string; path: string; lang: Locale }): string {
   return JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebPage', name: o.name, description: o.description, url: `${SITE_URL}${o.path}`,
-    inLanguage: inLang(o.lang), datePublished: LAST_UPDATED, dateModified: LAST_UPDATED, lastReviewed: LAST_UPDATED,
+    inLanguage: inLang(o.lang), datePublished: SITE_LAUNCH, dateModified: pageDate(o.path), lastReviewed: pageDate(o.path),
     reviewedBy: authorNode(o.lang), publisher: publisherNode(o.lang), isPartOf: { '@type': 'WebSite', name: name(o.lang), url: SITE_URL } });
 }
 export function contactPageSchema(o: { name: string; description: string; path: string; lang: Locale }): string {
@@ -68,5 +69,5 @@ export function contactPageSchema(o: { name: string; description: string; path: 
     inLanguage: inLang(o.lang), mainEntity: { ...publisherNode(o.lang), email: CONTACT_EMAIL, telephone: LEGAL.phone || undefined, knowsAbout: KNOWS_ABOUT[o.lang] } });
 }
 export function profilePageSchema(o: { path: string; lang: Locale }): string {
-  return JSON.stringify({ '@context': 'https://schema.org', '@type': 'ProfilePage', url: `${SITE_URL}${o.path}`, inLanguage: inLang(o.lang), dateModified: LAST_UPDATED, mainEntity: authorNode(o.lang) });
+  return JSON.stringify({ '@context': 'https://schema.org', '@type': 'ProfilePage', url: `${SITE_URL}${o.path}`, inLanguage: inLang(o.lang), dateModified: pageDate(o.path), mainEntity: authorNode(o.lang) });
 }

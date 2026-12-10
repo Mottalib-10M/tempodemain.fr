@@ -9,8 +9,11 @@ name: Couleur Tempo du jour, build et déploiement
 # Jours EJP : EDF met à jour vers 14 h (heure de Paris), parfois jusqu'à 5 h du matin du jour EJP.
 # La saison EJP (1er novembre - 31 mars) est à l'heure d'hiver (UTC+1) : 13:20 UTC = 14 h 20 à Paris,
 # 15:20 UTC rattrape un retard, 04:15 UTC = 5 h 15 à Paris, après la dernière annonce possible.
-# Relevé : scripts/data/fetch-ejp.mjs (service public de la page EDF, sans clé). S'il échoue, le
-# fichier précédent est gardé et le déploiement de la couleur Tempo continue.
+# Relevé : scripts/data/fetch-ejp.mjs (service public de la page EDF, sans clé). EDF répond 403 à tous
+# les serveurs GitHub : le relevé tourne sur le Mac mini (scripts/data/releve-ejp-mac.sh) qui pousse
+# ejp.json, ce qui relance ce workflow. Ici, le job « fraicheur-ejp » échoue si, en saison, le dernier
+# relevé a plus de 36 h : la panne se voit, sans bloquer le déploiement de la couleur Tempo.
+# Les horaires EJP ci-dessous restent : ils republient la page après l'annonce de 14 h.
 on:
   push:
     branches: ['main']
@@ -49,26 +52,38 @@ jobs:
         run: npm ci
       - name: Relevé de la couleur Tempo (RTE)
         run: node scripts/data/fetch-tempo.mjs
-      - name: Relevé des jours EJP (EDF)
-        continue-on-error: true
-        run: node scripts/data/fetch-ejp.mjs
       - name: Tests du moteur
         run: npx vitest run
       - name: Build (avec contrôle des snippets)
         run: npm run build
-      - name: Recommit des fichiers de couleurs et de jours EJP s'ils ont changé
+      - name: Recommit du fichier de couleurs s'il a changé
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
           git config user.name "releve-tempo"
           git config user.email "releve-tempo@users.noreply.github.com"
-          git add src/data/tempo.json src/data/ejp.json
+          git add src/data/tempo.json
           if ! git diff --cached --quiet; then
-            git commit -m "Couleurs Tempo et jours EJP : relevé RTE et EDF du $(date -u +%F)" && git push || echo "push refusé, relevé gardé pour le prochain passage"
+            git commit -m "Couleurs Tempo : relevé RTE du $(date -u +%F)" && git push || echo "push refusé, relevé gardé pour le prochain passage"
           fi
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: './dist'
+
+  fraicheur-ejp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Relevé EJP de moins de 36 h en saison (1er novembre - 31 mars)
+        run: |
+          node -e '
+            const j = require("./src/data/ejp.json");
+            const m = new Date().getUTCMonth() + 1;
+            if (m > 3 && m < 11) { console.log("hors saison EJP"); process.exit(0); }
+            const h = (Date.now() - Date.parse(j.fetched_at)) / 36e5;
+            console.log(`dernier relevé EDF : ${j.fetched_at} (${h.toFixed(1)} h)`);
+            if (!(h <= 36)) { console.error("ejp.json a plus de 36 h : le relevé du Mac mini (scripts/data/releve-ejp-mac.sh) est en panne"); process.exit(1); }
+          '
 
   deploy:
     environment:

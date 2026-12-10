@@ -7,15 +7,18 @@
  *   - …/calendrier-jours-effacement?option=EJP&dateApplicationBorneInf=…&dateApplicationBorneSup=…
  *     statut de chaque jour : EJP, NON_EJP, HORS_PERIODE_EJP ;
  *   - …/saisons/search?option=EJP&dateReference=…
- *     nombre de jours de la saison, jours déjà tirés, état (NON_COMMENCEE, EN_COURS, FERMEE).
+ *     nombre de jours de la saison, jours déjà tirés, état (NON_COMMENCEE, OUVERTE en saison, FERMEE).
  * EDF précise sur sa page que la mise à jour est faite « quotidiennement vers 14h », qu'elle peut
  * être retardée « jusqu'à 5h du matin du jour EJP », que l'information est non contractuelle et
  * valable pour toutes les zones EJP. Un jour à venir vaut NON_EJP tant qu'EDF n'a rien annoncé :
  * NON_EJP n'est une réponse que pour un jour dont la veille 14 h est passée au moment du relevé.
  *
  * Le serveur d'EDF refuse les appels sans en-têtes de navigateur (Akamai) : on envoie ceux de la
- * page EDF. Si EDF ne répond pas, le fichier existant est gardé tel quel, le script le dit et le
- * build continue (la page affiche la date du dernier relevé réussi).
+ * page EDF. Il refuse aussi (403) toutes les adresses des serveurs GitHub Actions : le relevé tourne
+ * donc sur le Mac mini (scripts/data/releve-ejp-mac.sh, lancé par launchd à 14 h 20, 16 h 20 et 5 h 15
+ * en saison), qui commite et pousse ejp.json. Si EDF ne répond pas, le fichier existant est gardé
+ * tel quel ; la page affiche la date du dernier relevé réussi et, au-delà de 36 h en saison,
+ * « relevé indisponible ». La tâche GitHub échoue alors (job « fraicheur-ejp ») pour que la panne se voie.
  *
  * Écrit src/data/ejp.json : une entrée par saison (1er novembre - 31 mars) depuis 2019-2020, la
  * première que le service d'EDF renseigne, avec la liste des jours EJP.

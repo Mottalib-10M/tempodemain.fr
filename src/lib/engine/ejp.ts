@@ -20,6 +20,14 @@ function paris(isoInstant: string) {
   return { date, hour: h };
 }
 export const releveParis = () => (EJP_RELEVE.fetchedAt ? paris(EJP_RELEVE.fetchedAt) : null);
+/** Relevé EDF périmé : en période EJP, plus de 36 h depuis le dernier relevé réussi (ou aucun).
+ *  La page affiche alors « relevé indisponible » au lieu d'un compteur qui passerait pour frais. */
+export const EJP_PERIME_HEURES = 36;
+export function ejpPerime(today: string, hour: number) {
+  if (!enPeriodeEjp(today)) return false;
+  const r = releveParis();
+  return !r || diffDays(r.date, today) * 24 + hour - r.hour > EJP_PERIME_HEURES;
+}
 
 /** Saison EJP (1er novembre - 31 mars) rattachée à un jour : celle de l'hiver qui vient ou en cours. */
 export const ejpSeasonStart = (d: string) => { const [y, m] = d.split('-').map(Number); return m >= 9 ? y : y - 1; };
