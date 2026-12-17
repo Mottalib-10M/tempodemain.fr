@@ -10,7 +10,7 @@ export default defineGuide({
   order: 4,
   tool: 'tarifTempo',
   related: ['comparateur', 'prix-kwh', 'jours-tempo-restants', 'tempo-rentable', 'puissance-compteur', 'ejp-demain', 'zen-flex-edf', 'avis-tempo-edf'],
-  sources: ['grilleEdf', 'creTrve2026', 'creTempo2014', 'rteCalendrier'],
+  sources: ['grilleEdf', 'creTrve2026', 'cre202606', 'creTempo2014', 'rteCalendrier'],
   fr: {
     slug: 'tarif-tempo',
     nav: 'Tarif Tempo 2026',
@@ -48,6 +48,14 @@ ${h.table(['Puissance', 'Abonnement par mois', 'Par an'], K.map((k) => [`${k} kV
 <li>Choisissez la puissance de votre contrat : elle figure en tête de facture.</li>
 </ol>
 <p>L’outil applique alors exactement la grille, sans hypothèse sur votre chauffage : c’est le calcul le plus fiable si vous êtes déjà client Tempo. Si vous ne l’êtes pas encore, le ${h.a('comparateur', 'comparateur Base, Heures creuses ou Tempo')} estime la répartition par couleur à partir de votre seule consommation annuelle, et la page ${h.a('prix-kwh', 'prix du kWh')} donne les grilles des deux autres options.</p>
+<h2>Tarif Tempo 2027 : ce que la CRE a déjà écrit</h2>
+<p>La grille Tempo du 1er février 2027 n’est pas publiée : la CRE propose les nouveaux tarifs réglementés en général deux semaines avant le mouvement (le ${h.src('cre202606', '14 janvier 2026')} pour celui du 1er février 2026). Trois éléments du prochain mouvement sont pourtant déjà écrits dans ses délibérations :</p>
+<ul>
+<li><strong>Tempo se rapproche encore de ses coûts.</strong> Au 1er février 2026, la CRE a fait évoluer le niveau de l’option Tempo de 6,2 % TTC, pour réduire de moitié l’écart entre ses prix et l’empilement de ses coûts. Elle a écrit qu’elle poursuivra ce rapprochement « de manière lissée au premier mouvement tarifaire de 2027 » (${h.src('cre202606', 'délibération n° 2026-06')}) : Tempo devrait donc évoluer un peu plus que la moyenne des tarifs réglementés au 1er février 2027, sans que l’ampleur soit connue.</li>
+<li><strong>Les coûts de capacité ne bougent pas en février.</strong> Ceux de l’hiver 2026-2027, intégrés au 1er août 2026, sont couverts sur douze mois et « n’ont pas vocation à évoluer au 1er février 2027 » ; s’y ajoutera le rattrapage de l’ancien mécanisme et des autres coûts de 2026 (${h.src('creTrve2026', 'délibération n° 2026-147')}).</li>
+<li><strong>Fin de l’option Base de 18 à 36 kVA.</strong> Les foyers restés en option Base avec un compteur de 18 à 36 kVA sans avoir changé d’option d’ici le 1er février 2027 seront basculés en Heures creuses, à puissance inchangée. Tempo reste ouvert à ces puissances : c’est le moment de comparer les trois options avec le ${h.a('comparateur', 'comparateur')}.</li>
+</ul>
+<p>La baisse de l’accise prévue au 1er février 2027 par la loi de finances pour 2026 s’ajoutera au mouvement ; son montant est suivi sur la page ${h.a('accise-electricite', 'accise sur l’électricité')}. Le simulateur de cette page passera à la grille 2027 le jour de son entrée en vigueur.</p>
 <h2>Jusqu’à quand ces prix s’appliquent</h2>
 <p>Les tarifs réglementés changent par décision des pouvoirs publics, sur proposition de la CRE, le plus souvent au 1er février et au 1er août. À la date du relevé, ${h.date(h.P.retrieved_at)}, aucune proposition n’était publiée pour le mouvement suivant. Le site affichera les nouveaux prix le jour de leur entrée en vigueur, en gardant l’ancienne grille en mémoire dans ses paramètres datés. Deux autres formules à jours chers se comparent à Tempo : l’ancienne ${h.a('ejp-demain', 'option EJP')}, fermée aux nouveaux clients, et l’offre de marché ${h.a('zen-flex-edf', 'Zen Flex d’EDF')}.</p>`;
     },
@@ -89,6 +97,14 @@ ${h.table(['Power', 'Standing charge a month', 'A year'], K.map((k) => [`${k} kV
 <li>Pick your contract’s power: it is printed at the top of the bill.</li>
 </ol>
 <p>The tool then applies the grid exactly, with no assumption about your heating: it is the most reliable calculation if you are already on Tempo. If you are not yet, the ${h.a('comparateur', 'Base, Off-peak or Tempo comparison')} estimates the split by colour from your annual consumption alone, and the ${h.a('prix-kwh', 'price per kWh')} page gives the grids of the two other options.</p>
+<h2>Tempo prices in 2027: what the regulator has already written</h2>
+<p>The Tempo grid for 1 February 2027 is not out yet: the regulator usually proposes new regulated tariffs about two weeks before they change (on ${h.src('cre202606', '14 January 2026')} for the 1 February 2026 change). Three parts of the next change are nonetheless already set down in its deliberations:</p>
+<ul>
+<li><strong>Tempo moves closer to its costs again.</strong> On 1 February 2026 the regulator raised the level of the Tempo option by 6.2% including tax, halving the gap between its prices and its cost stack, and wrote that it will continue this alignment “in a smoothed way at the first tariff change of 2027” (${h.src('cre202606', 'deliberation no. 2026-06')}). Tempo is therefore likely to move a little more than the average regulated tariff on 1 February 2027, by an amount not yet known.</li>
+<li><strong>Capacity costs stay put in February.</strong> Those for winter 2026-2027, built in on 1 August 2026, are spread over twelve months and are “not meant to change on 1 February 2027”; a catch-up for the old mechanism and other 2026 costs will be added (${h.src('creTrve2026', 'deliberation no. 2026-147')}).</li>
+<li><strong>The Base option ends from 18 to 36 kVA.</strong> Households still on Base with an 18 to 36 kVA meter that have not changed option by 1 February 2027 will be moved to Off-peak at the same power. Tempo remains open at those power levels, so it is a good time to compare the three options with the ${h.a('comparateur', 'comparison tool')}.</li>
+</ul>
+<p>The excise cut planned for 1 February 2027 by the 2026 Finance Act will come on top; its amount is tracked on the ${h.a('accise-electricite', 'electricity excise duty')} page. The calculator on this page will switch to the 2027 grid on the day it takes effect.</p>
 <h2>How long these prices apply</h2>
 <p>Regulated tariffs change by government decision on the regulator’s proposal, most often on 1 February and 1 August. On the date of our check, ${h.date(h.P.retrieved_at)}, no proposal had been published for the next change. The site will show new prices on the day they take effect, keeping the old grid on record in its dated parameters. Two other formulas with expensive days compare with Tempo: the old ${h.a('ejp-demain', 'EJP option')}, closed to new customers, and EDF’s ${h.a('zen-flex-edf', 'Zen Flex')} market offer.</p>`;
     },

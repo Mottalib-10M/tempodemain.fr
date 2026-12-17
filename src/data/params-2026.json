@@ -257,6 +257,13 @@
         "en": "CRE (energy regulator), deliberation no. 2026-147 of 15 July 2026 proposing the regulated electricity tariffs from 1 August 2026"
       }
     },
+    "cre202606": {
+      "url": "https://www.cre.fr/fileadmin/Documents/Deliberations/2026/260114_2026-06_TRVE_2026.pdf",
+      "label": {
+        "fr": "CRE, délibération n° 2026-06 du 14 janvier 2026 portant proposition des tarifs réglementés de vente d'électricité au 1er février 2026 (option Tempo, suppression de l'option Base de 18 à 36 kVA)",
+        "en": "CRE (energy regulator), deliberation no. 2026-06 of 14 January 2026 proposing the regulated electricity tariffs from 1 February 2026 (Tempo option, Base option withdrawn from 18 to 36 kVA)"
+      }
+    },
     "cre2026189": {
       "url": "https://www.cre.fr/fileadmin/Documents/Deliberations/2026/261021_2026-189_algorithme_de_tirage_jours_Tempo.pdf",
       "label": {
