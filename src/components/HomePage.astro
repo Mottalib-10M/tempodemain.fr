@@ -33,7 +33,7 @@ const fr = lang === 'fr';
 <PageLayout title={x.title} description={x.description} lang={lang} jsonLd={jsonLd} faqs={faqs} sources={sources}>
   <header class="mb-2">
     <h1 style="hyphens: manual" class="text-[1.75rem] font-bold text-navy-900 max-sm:leading-tight sm:text-3xl md:text-4xl">{x.h1}</h1>
-    <p class="mt-2 text-base text-navy-700 max-sm:text-[0.95rem] sm:text-lg">{x.intro}</p>
+    <p class="mt-2 text-base text-navy-700 max-sm:text-[0.95rem] sm:text-lg">{x.intro} <span>{fr ? 'Abonné EJP\u00a0? Autre calendrier, décidé par EDF\u00a0:' : 'On EJP? A separate calendar, set by EDF:'}</span> <a href={route('ejp-demain', lang)} class="underline">{fr ? 'EJP demain' : 'EJP tomorrow'}</a></p>
   </header>
   <ColourToday client:load lang={lang} buildDate={BUILD_TODAY} buildHour={BUILD_HOUR} guides={{ W: route('jour-blanc-tempo', lang), R: route('jour-rouge-tempo', lang) }} />
   <p class="mb-2 mt-2 font-serif text-lg font-semibold text-navy-900">{x.calcTitle}</p>

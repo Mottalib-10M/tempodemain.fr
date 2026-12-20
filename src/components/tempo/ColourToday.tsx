@@ -9,8 +9,8 @@ import { NOM_JOUR, cardStyle, jourLong, dateLongue, type L } from './ui';
 import { formatNumber } from '../../lib/format';
 
 const TX = {
-  fr: { today: 'Aujourd’hui', tomorrow: 'Demain', hours: 'de 6\u00a0h à 6\u00a0h le lendemain', pending: 'Pas encore publiée', pendingWhy: 'RTE la publie chaque jour vers 10\u00a0h\u00a030', late: 'Publiée par RTE à 10\u00a0h\u00a030 ; notre relevé suit dans l’heure', none: 'Non relevée', now: 'En ce moment, jusqu’à 6\u00a0h', from6: 'À partir de 6\u00a0h', until6: 'tarif de la veille, jusqu’à 6\u00a0h, heure de Paris', cost: 'Combien me coûte cette journée\u00a0?', paris: 'Heure de Paris', left: 'Restent dans la saison', red: 'rouges', white: 'blancs', blue: 'bleus', until: 'jusqu’au 31 août', nextRed: 'Premier jour rouge possible', nextRedAgain: 'Prochain jour rouge possible', redOver: 'Plus aucun jour rouge possible cette saison', fetched: 'Relevé RTE du' },
-  en: { today: 'Today', tomorrow: 'Tomorrow', hours: '06:00 to 06:00 the next day', pending: 'Not published yet', pendingWhy: 'RTE publishes it every day around 10:30', late: 'Published by RTE at 10:30; our reading follows within the hour', none: 'Not recorded', now: 'Right now, until 06:00', from6: 'From 06:00', until6: 'yesterday’s rate, until 06:00 Paris time', cost: 'What does this day cost me?', paris: 'Paris time', left: 'Left this season', red: 'red', white: 'white', blue: 'blue', until: 'until 31 August', nextRed: 'Earliest possible red day', nextRedAgain: 'Next possible red day', redOver: 'No red day left possible this season', fetched: 'RTE reading of' },
+  fr: { today: 'Aujourd’hui', tomorrow: 'Demain', hours: 'de 6\u00a0h à 6\u00a0h le lendemain', pending: 'Pas encore publiée', pendingWhy: 'RTE la publie chaque jour vers 10\u00a0h\u00a030', late: 'Publiée par RTE à 10\u00a0h\u00a030 ; notre relevé suit dans l’heure', none: 'Non relevée', now: 'En ce moment, jusqu’à 6\u00a0h', from6: 'À partir de 6\u00a0h', until6: 'tarif de la veille, jusqu’à 6\u00a0h, heure de Paris', cost: 'Combien me coûte cette journée\u00a0?', paris: 'Heure de Paris', left: 'Restent dans la saison', red: 'rouges', white: 'blancs', blue: 'bleus', until: 'jusqu’au 31 août', nextRed: 'Premier jour rouge possible', nextRedAgain: 'Prochain jour rouge possible', redOver: 'Plus aucun jour rouge possible cette saison', fetched: 'Relevé RTE du', reload: 'Actualiser la page', stale: 'Page ouverte depuis un moment\u00a0? La couleur de demain a peut-être été relevée depuis\u00a0:' },
+  en: { today: 'Today', tomorrow: 'Tomorrow', hours: '06:00 to 06:00 the next day', pending: 'Not published yet', pendingWhy: 'RTE publishes it every day around 10:30', late: 'Published by RTE at 10:30; our reading follows within the hour', none: 'Not recorded', now: 'Right now, until 06:00', from6: 'From 06:00', until6: 'yesterday’s rate, until 06:00 Paris time', cost: 'What does this day cost me?', paris: 'Paris time', left: 'Left this season', red: 'red', white: 'white', blue: 'blue', until: 'until 31 August', nextRed: 'Earliest possible red day', nextRedAgain: 'Next possible red day', redOver: 'No red day left possible this season', fetched: 'RTE reading of', reload: 'Reload the page', stale: 'Page open for a while? Tomorrow’s colour may have been read since:' },
 };
 
 function Card({ d, c, title, sub, lang, note, guide, clock }: { d: string; c: Jour; title: string; sub: string; lang: L; note?: string; guide?: string; clock?: string }) {
@@ -20,7 +20,7 @@ function Card({ d, c, title, sub, lang, note, guide, clock }: { d: string; c: Jo
       {/* Couleur en grand ; le message d'attente, plus long, reste sur une ligne pour ne pas repousser le comparateur sous la ligne de flottaison. */}
       <p className={`mt-0.5 font-bold leading-tight ${c ? 'text-xl sm:text-3xl' : 'text-lg sm:text-xl'}`}>{c ? NOM_JOUR[lang][c] : sub}</p>
       {/* L'heure de Paris (ordinateur) et le lien du guide tiennent sur la ligne des heures : une ligne de plus repousserait le comparateur sous le premier écran. */}
-      <p className={`mt-0.5 text-xs ${guide ? '' : 'max-sm:hidden'}`}><span className="opacity-90 max-sm:hidden">{note ?? (c ? TX[lang].hours : TX[lang].pendingWhy)}{clock ? ` · ${clock}` : ''}{guide ? ' · ' : ''}</span>{guide && <a href={guide} className="underline">{TX[lang].cost}</a>}</p>
+      <p className="mt-0.5 text-xs"><span className="opacity-90">{note ?? (c ? TX[lang].hours : TX[lang].pendingWhy)}{clock && <span className="max-sm:hidden"> · {clock}</span>}{guide ? ' · ' : ''}</span>{guide && <a href={guide} className="underline">{TX[lang].cost}</a>}</p>
     </div>
   );
 }
@@ -29,7 +29,14 @@ function Card({ d, c, title, sub, lang, note, guide, clock }: { d: string; c: Jo
 export default function ColourToday({ lang = 'fr', buildDate, buildHour, guides = {} }: { lang?: L; buildDate: string; buildHour: number; guides?: { W?: string; R?: string } }) {
   const t = TX[lang];
   const [now, setNow] = useState<{ date: string; hour: number; minute?: number }>({ date: buildDate, hour: buildHour });
-  useEffect(() => { setNow(parisNow()); const id = setInterval(() => setNow(parisNow()), 60000); return () => clearInterval(id); }, []);
+  // Chaque minute, et tout de suite au retour sur l'onglet (veille, onglet caché, retour arrière).
+  useEffect(() => {
+    const tick = () => setNow(parisNow()); tick();
+    const id = setInterval(tick, 60000);
+    const vis = () => { if (document.visibilityState === 'visible') tick(); };
+    document.addEventListener('visibilitychange', vis); window.addEventListener('pageshow', tick);
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', vis); window.removeEventListener('pageshow', tick); };
+  }, []);
   const today = now.date;
   // Avant 6 h, le tarif appliqué est celui de la veille : « en ce moment » et « à partir de 6 h » sont deux cartes distinctes.
   const v = vueCouleurs(today, now.hour);
@@ -51,6 +58,7 @@ export default function ColourToday({ lang = 'fr', buildDate, buildHour, guides 
         <Card d={v.suivant} c={c2} title={v.nuit ? t.from6 : t.tomorrow} sub={v.nuit ? t.none : attente} lang={lang} guide={lien(c2)} />
       </div>
       {v.nuit && <p className="mt-2 text-sm text-navy-700"><strong>{t.tomorrow}</strong>, {jourLong(v.demainCivil, lang)}{sep}{cDemain ? NOM_JOUR[lang][cDemain] : `${t.pending} (${t.pendingWhy})`}</p>}
+      {!v.nuit && !c2 && now.hour >= 11 && <p className="mt-2 text-sm text-navy-800">{t.stale} <button type="button" onClick={() => location.reload()} className="font-medium underline">{t.reload}</button></p>}
       <p className="mt-2 text-sm text-navy-700">
         <strong>{t.left}</strong> ({t.until} {y + 1}){sep}<span className="font-semibold text-red-800">{n(r.R)} {t.red}</span> · <span className="font-semibold text-navy-900">{n(r.W)} {t.white}</span> · <span className="font-semibold text-blue-800">{n(r.B)} {t.blue}</span>
         {' · '}{r.R > 0 ? (next ? <>{used(y).R > 0 ? t.nextRedAgain : t.nextRed}{sep}{dateLongue(next, lang)}</> : null) : t.redOver}
