@@ -97,6 +97,13 @@ describe('Calendrier Tempo publié par RTE', () => {
     expect(M.tempoDayAt('2026-01-15', 5)).toBe('2026-01-14');
     expect(M.tempoDayAt('2026-01-15', 6)).toBe('2026-01-15');
   });
+  it('05:59 puis 06:00 : la carte « en ce moment » passe de la veille au jour civil, y compris au changement de saison et d’heure', () => {
+    expect(M.vueCouleurs('2026-12-20', 5)).toEqual({ nuit: true, enCours: '2026-12-19', suivant: '2026-12-20', demainCivil: '2026-12-21' });
+    expect(M.vueCouleurs('2026-12-20', 6)).toEqual({ nuit: false, enCours: '2026-12-20', suivant: '2026-12-21', demainCivil: '2026-12-21' });
+    expect(M.vueCouleurs('2026-09-01', 3).enCours).toBe('2026-08-31'); // dernier jour de la saison précédente
+    expect(M.vueCouleurs('2027-03-28', 3).enCours).toBe('2027-03-27'); // nuit du passage à l'heure d'été
+    expect(M.vueCouleurs('2027-03-28', 7).suivant).toBe('2027-03-29');
+  });
   it('fériés : lundi de Pâques 2026 le 6 avril, 11 novembre', () => { expect(M.isHoliday('2026-04-06')).toBe(true); expect(M.isHoliday('2026-11-11')).toBe(true); expect(M.isHoliday('2026-11-12')).toBe(false); });
   it('couleurs connues : 4 décembre 2014 premier rouge choisi par RTE', () => { expect(M.colour('2014-12-04')).toBe('R'); expect(M.seasonStats(2014).premierRouge).toBe('2014-12-04'); });
 });

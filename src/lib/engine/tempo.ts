@@ -37,6 +37,13 @@ export function colour(d: string): Jour {
 /** Jour Tempo en cours à un instant donné (heure de Paris) : avant 6 h, c'est encore celui de la veille. */
 export const tempoDayAt = (dateParis: string, heureParis: number) => (heureParis < P.tempo_regles.heure_debut_jour ? addDays(dateParis, -1) : dateParis);
 
+/** Ce que la page montre à un instant donné (heure de Paris). Avant 6 h, le tarif appliqué est encore celui de la veille :
+ *  la première carte est le jour Tempo en cours, la seconde celui qui commence à 6 h ; le lendemain civil passe à part. */
+export function vueCouleurs(dateParis: string, heureParis: number) {
+  const enCours = tempoDayAt(dateParis, heureParis);
+  return { nuit: enCours !== dateParis, enCours, suivant: addDays(enCours, 1), demainCivil: addDays(dateParis, 1) };
+}
+
 /** Fériés nationaux fixes et mobiles (lundi de Pâques) : un jour rouge n'y tombe jamais. */
 function easter(y: number) {
   const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
