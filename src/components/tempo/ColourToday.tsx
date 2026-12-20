@@ -13,14 +13,14 @@ const TX = {
   en: { today: 'Today', tomorrow: 'Tomorrow', hours: '06:00 to 06:00 the next day', pending: 'Not published yet', pendingWhy: 'RTE publishes it every day around 10:30', late: 'Published by RTE at 10:30; our reading follows within the hour', none: 'Not recorded', now: 'Right now, until 06:00', from6: 'From 06:00', until6: 'yesterday’s rate, until 06:00 Paris time', cost: 'What does this day cost me?', paris: 'Paris time', left: 'Left this season', red: 'red', white: 'white', blue: 'blue', until: 'until 31 August', nextRed: 'Earliest possible red day', nextRedAgain: 'Next possible red day', redOver: 'No red day left possible this season', fetched: 'RTE reading of' },
 };
 
-function Card({ d, c, title, sub, lang, note, guide }: { d: string; c: Jour; title: string; sub: string; lang: L; note?: string; guide?: string }) {
+function Card({ d, c, title, sub, lang, note, guide, clock }: { d: string; c: Jour; title: string; sub: string; lang: L; note?: string; guide?: string; clock?: string }) {
   return (
     <div className="rounded-xl border-2 px-3 py-2 sm:px-4 sm:py-3" style={cardStyle(c)} data-couleur={c ?? 'inconnue'}>
       <p className="text-xs font-medium opacity-90 sm:text-sm"><span className="font-semibold">{title}</span><span className="max-sm:block"><span className="sm:inline hidden"> · </span>{jourLong(d, lang)}</span></p>
       {/* Couleur en grand ; le message d'attente, plus long, reste sur une ligne pour ne pas repousser le comparateur sous la ligne de flottaison. */}
       <p className={`mt-0.5 font-bold leading-tight ${c ? 'text-xl sm:text-3xl' : 'text-lg sm:text-xl'}`}>{c ? NOM_JOUR[lang][c] : sub}</p>
-      {/* Le lien du guide tient sur la ligne des heures : une ligne de plus repousserait le comparateur sous le premier écran. */}
-      <p className={`mt-0.5 text-xs ${guide ? '' : 'max-sm:hidden'}`}><span className="opacity-90 max-sm:hidden">{note ?? (c ? TX[lang].hours : TX[lang].pendingWhy)}{guide ? ' · ' : ''}</span>{guide && <a href={guide} className="underline">{TX[lang].cost}</a>}</p>
+      {/* L'heure de Paris (ordinateur) et le lien du guide tiennent sur la ligne des heures : une ligne de plus repousserait le comparateur sous le premier écran. */}
+      <p className={`mt-0.5 text-xs ${guide ? '' : 'max-sm:hidden'}`}><span className="opacity-90 max-sm:hidden">{note ?? (c ? TX[lang].hours : TX[lang].pendingWhy)}{clock ? ` · ${clock}` : ''}{guide ? ' · ' : ''}</span>{guide && <a href={guide} className="underline">{TX[lang].cost}</a>}</p>
     </div>
   );
 }
@@ -47,14 +47,14 @@ export default function ColourToday({ lang = 'fr', buildDate, buildHour, guides 
   return (
     <div data-chrome className="not-prose">
       <div className="grid grid-cols-2 gap-2 sm:gap-3">
-        <Card d={v.enCours} c={c1} title={v.nuit ? t.now : t.today} sub={t.none} lang={lang} note={v.nuit && c1 ? t.until6 : undefined} guide={lien(c1)} />
+        <Card d={v.enCours} c={c1} title={v.nuit ? t.now : t.today} sub={t.none} lang={lang} note={v.nuit && c1 ? t.until6 : undefined} guide={lien(c1)} clock={heure ? `${t.paris}${sep}${heure}` : undefined} />
         <Card d={v.suivant} c={c2} title={v.nuit ? t.from6 : t.tomorrow} sub={v.nuit ? t.none : attente} lang={lang} guide={lien(c2)} />
       </div>
       {v.nuit && <p className="mt-2 text-sm text-navy-700"><strong>{t.tomorrow}</strong>, {jourLong(v.demainCivil, lang)}{sep}{cDemain ? NOM_JOUR[lang][cDemain] : `${t.pending} (${t.pendingWhy})`}</p>}
       <p className="mt-2 text-sm text-navy-700">
         <strong>{t.left}</strong> ({t.until} {y + 1}){sep}<span className="font-semibold text-red-800">{n(r.R)} {t.red}</span> · <span className="font-semibold text-navy-900">{n(r.W)} {t.white}</span> · <span className="font-semibold text-blue-800">{n(r.B)} {t.blue}</span>
         {' · '}{r.R > 0 ? (next ? <>{used(y).R > 0 ? t.nextRedAgain : t.nextRed}{sep}{dateLongue(next, lang)}</> : null) : t.redOver}
-        <span className="text-xs text-navy-500"> · {t.fetched} {dateLongue(TEMPO.fetchedAt.slice(0, 10), lang)}{heure && <> · {t.paris}{sep}{heure}</>}</span>
+        <span className="text-xs text-navy-500"> · {t.fetched} {dateLongue(TEMPO.fetchedAt.slice(0, 10), lang)}{heure && <span className="sm:hidden"> · {t.paris}{sep}{heure}</span>}</span>
       </p>
     </div>
   );
