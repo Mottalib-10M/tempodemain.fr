@@ -21,10 +21,16 @@ export function Shell({ form, result, id }: { form: ReactNode; result: ReactNode
     io.observe(el);
     return () => io.disconnect();
   }, []);
+  // Un seul événement de réussite : première saisie volontaire dans un simulateur, une fois par session, sans aucune valeur.
+  // Jamais au chargement, aux valeurs par défaut ni au rechargement.
+  const reussite = () => {
+    try { if (sessionStorage.getItem('td-reussite')) return; sessionStorage.setItem('td-reussite', '1'); } catch { return; }
+    (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'simulation');
+  };
   return (
     <div className="rechner not-prose rounded-xl border border-navy-200 bg-white p-4 sm:p-6" data-chrome data-calc={id}>
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-start lg:gap-6">
-        <form onSubmit={(e) => e.preventDefault()} className="space-y-5">{form}</form>
+        <form onSubmit={(e) => e.preventDefault()} onChange={reussite} onClick={(e) => { if ((e.target as HTMLElement).closest('button')) reussite(); }} className="space-y-5">{form}</form>
         <div ref={card} aria-live="polite" data-resultat className="mt-6 rounded-xl border border-accent-200 bg-accent-50/60 p-4 sm:p-5 lg:sticky lg:top-20 lg:mt-0"><KeyFigure.Provider value={setKey}>{result}</KeyFigure.Provider></div>
       </div>
       {below && key && (
