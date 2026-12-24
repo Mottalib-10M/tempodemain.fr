@@ -19,13 +19,6 @@ on:
     branches: ['main']
   workflow_dispatch:
   schedule:
-    # shortcut: les horaires GitHub de ce dépôt partent avec 4 à 7 h de retard (relevé du 19 au 23 décembre
-    # 2026 : 04:15 UTC parti entre 09:59 et 11:44 UTC). Ces trois horaires de nuit visent un départ réel
-    # peu après 10 h 30 à Paris ; un passage trop tôt ne change rien. À remplacer par un déclenchement à
-    # heure exacte depuis le Mac mini (comme le relevé EJP) dès que l'éditeur l'installe.
-    - cron: '15 2 * * *'
-    - cron: '0 3 * * *'
-    - cron: '40 3 * * *'
     - cron: '45 8 * * *'
     - cron: '45 9 * * *'
     - cron: '30 10 * * *'
